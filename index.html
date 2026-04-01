@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const questions = [
+  {
+    q: "데이트에서 더 중요한 것은?",
+    a: [
+      { text: "재미", type: "fun" },
+      { text: "안정감", type: "stable" },
+    ],
+  },
+  {
+    q: "연락 스타일은?",
+    a: [
+      { text: "자주 한다", type: "clingy" },
+      { text: "필요할 때만", type: "independent" },
+    ],
+  },
+  {
+    q: "갈등이 생기면?",
+    a: [
+      { text: "바로 해결", type: "direct" },
+      { text: "시간을 둔다", type: "calm" },
+    ],
+  },
+  {
+    q: "연애에서 나는",
+    a: [
+      { text: "표현이 많은 편", type: "expressive" },
+      { text: "표현이 적은 편", type: "quiet" },
+    ],
+  },
+  {
+    q: "이상적인 데이트는?",
+    a: [
+      { text: "활동적인 데이트", type: "fun" },
+      { text: "조용한 시간", type: "stable" },
+    ],
+  },
+];
+
+export default function LoveStyleApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+
+  const handleAnswer = (type) => {
+    const newAnswers = [...answers, type];
+    setAnswers(newAnswers);
+
+    if (step + 1 < questions.length) {
+      setStep(step + 1);
+    } else {
+      calculateResult(newAnswers);
+    }
+  };
+
+  const calculateResult = (answers) => {
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+
+    let style = "";
+    let match = "";
+
+    if (count.fun > count.stable) {
+      style = "🔥 열정적 & 자유로운 연애형";
+      match = "차분하고 안정적인 사람";
+    } else {
+      style = "🌿 안정적 & 배려형 연애형";
+      match = "밝고 활발한 사람";
+    }
+
+    setResult({ style, match });
+  };
+
+  const reset = () => {
+    setStep(0);
+    setAnswers([]);
+    setResult(null);
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-pink-50 p-4">
+      <Card className="w-full max-w-md p-6 text-center">
+        <CardContent>
+          {!result ? (
+            <>
+              <h1 className="text-xl font-bold mb-4">💘 연애 스타일 테스트</h1>
+              <p className="mb-6">{questions[step].q}</p>
+              <div className="space-y-2">
+                {questions[step].a.map((ans, i) => (
+                  <Button
+                    key={i}
+                    className="w-full"
+                    onClick={() => handleAnswer(ans.type)}
+                  >
+                    {ans.text}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-xl font-bold mb-4">✨ 결과</h1>
+              <p className="mb-2">당신의 연애 스타일은</p>
+              <p className="text-lg font-semibold mb-4">{result.style}</p>
+              <p className="mb-2">잘 맞는 스타일은</p>
+              <p className="font-semibold">{result.match}</p>
+              <Button className="mt-6" onClick={reset}>
+                다시하기
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
